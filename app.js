@@ -62,8 +62,26 @@ function form(mode,i=''){
 
 $('.track').onclick=()=>form('track')
 if($('.book'))$('.book').onclick=()=>form('book')
-$('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'))
-$('header').addEventListener('click',e=>{if(e.target.closest('a,button')!==$('#menu')){$('nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}})
+const menuButton=$('#menu'), mainNavigation=$('header nav')
+function closeMenu(){
+ mainNavigation.classList.remove('open')
+ menuButton.setAttribute('aria-expanded','false')
+}
+menuButton.onclick=()=>{
+ menuButton.setAttribute('aria-expanded',String(mainNavigation.classList.toggle('open')))
+}
+document.addEventListener('pointerdown',e=>{
+ if(!mainNavigation.contains(e.target)&&!menuButton.contains(e.target))closeMenu()
+})
+mainNavigation.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()})
+window.addEventListener('scroll',closeMenu,{passive:true})
+window.addEventListener('resize',closeMenu,{passive:true})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&mainNavigation.classList.contains('open')){
+ closeMenu()
+ menuButton.focus()
+ }
+})
 
 document.querySelectorAll('nav a').forEach(a=>{
  if(new URL(a.href).pathname===location.pathname){a.classList.add('active');a.setAttribute('aria-current','page')}
@@ -103,3 +121,4 @@ contactForm.onsubmit=async e=>{
  finally{button.disabled=false}
 }
 }
+
